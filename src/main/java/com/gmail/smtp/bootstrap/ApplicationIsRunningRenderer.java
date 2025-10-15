@@ -36,7 +36,7 @@ public class ApplicationIsRunningRenderer implements CommandLineRunner {
                 : String.join(",", env.getActiveProfiles());
 
         System.out.println("\n----------------------------------------------------------");
-        System.out.println("Application is running! Access URLs:");
+        System.out.println("Application is running! Access URLs: ");
         System.out.println("Local: \t\t" + url);
         System.out.println("External: \t" + externalUrl);
         System.out.println("Active Profiles: \t" + profiles);
