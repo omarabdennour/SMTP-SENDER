@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <title th:text="${title}">Titre par défaut</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Lien vers le CSS statique -->
+    <link rel="stylesheet" th:href="@{/NormalMode.css}" href="/css/style.css" />
+</head>
+<body>
+<!-- Fragments -->
+<div th:fragment="navbar">
+    <nav>
+        <div>
+            <a href="/Dashboard">🏠 Dashboard</a>
+            <a href="/smtp">📧 SMTP</a>
+            <a href="/recipients">👥 Destinataires</a>
+            <a href="/campaigns">📣 Campagnes</a>
+            <a href="/mes-listes">🗂️ Mes Listes</a>
+        </div>
+    </nav>
+</div>
+</body>
+</html>

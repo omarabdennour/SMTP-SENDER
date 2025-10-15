@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${campaign.id} != null ? '✏️ Modifier campagne' : '➕ Nouvelle campagne')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments :: navbar}"></div>
+
+<!-- Container principal -->
+<div class="container">
+    <!-- Message de succès -->
+    <div th:if="${message}" class="message" style="margin-bottom: 2rem;">
+        <strong th:text="${message}"></strong>
+    </div>
+    <h2 th:text="${campaign.id != null} ? '✏️ Modifier une campagne' : '➕ Créer une nouvelle campagne'">Ajouter une campagne</h2>
+
+    <!-- Formulaire -->
+    <form th:action="@{/campaigns/save}" method="post" th:object="${campaign}">
+        <input type="hidden" th:field="*{id}" />
+
+        <!-- Champs visibles -->
+        <div class="form-group">
+            <label for="senderName">Expéditeur :</label>
+            <input type="text" id="senderName" th:field="*{senderName}" required />
+        </div>
+
+        <div class="form-group">
+            <label for="subject">Sujet :</label>
+            <input type="text" id="subject" th:field="*{subject}" required />
+        </div>
+
+        <div class="form-group">
+            <label for="htmlBody">Contenu HTML :</label>
+            <textarea id="htmlBody" th:field="*{htmlBody}" rows="10" cols="60" required></textarea>
+        </div>
+
+        <div class="form-group">
+            <!-- Champ pour email de test -->
+            <label for="testEmail">Email de test :</label>
+            <input type="email" id="testEmail" name="email" placeholder="test@example.com" />
+
+            <!-- Champ caché pour indiquer le type d'action -->
+            <input type="hidden" name="actionType" id="actionType" />
+
+            <!-- Bouton 1 : Sauvegarder -->
+            <button type="submit" class="btn primary"
+                    onclick="document.getElementById('actionType').value='save'">💾 Sauvegarder</button>
+
+            <!-- Bouton 2 : Sauvegarder + tester -->
+            <button type="submit" class="btn secondary"
+                    onclick="document.getElementById('actionType').value='test'">🚀 Sauvegarder et tester</button>
+        </div>
+    </form>
+    <hr />
+
+</div>
+
+</body>
+</html>

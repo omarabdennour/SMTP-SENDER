@@ -1,0 +1,20 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: GMAIL-SMTP
+  datasource:
+    url: jdbc:h2:file:./${DATA_BASE_LOCATION:data}/${DATA_BASE_NAME:db};DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driverClassName: org.h2.Driver
+    username: ${DATA_BASE_USER:sa}
+    password: ${DATA_BASE_PASSWORD:}
+  h2.console.enabled: true
+  jpa.hibernate.ddl-auto: update
+# Set root logger level to ERROR
+
+logging.level.root: ERROR
+
+
+expiry:
+  guard:
+    enabled: true

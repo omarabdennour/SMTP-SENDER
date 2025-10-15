@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('📧 Gestion des comptes SMTP')}"></head>
+<body>
+
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container">
+
+    <!-- Statistiques -->
+    <h2>📊 Statistiques SMTP</h2>
+    <div style="display:flex; gap:1.5rem; margin-bottom: 2rem;">
+        <div style="flex:1; background:#fff; padding:1rem; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+            <p>Total : <strong th:text="${smtpTotalCount}">0</strong></p>
+            <p>Actifs : <strong th:text="${smtpActiveCount}">0</strong></p>
+            <p>Inactifs : <strong th:text="${smtpInactiveCount}">0</strong></p>
+        </div>
+    </div>
+
+    <!-- Message de succès -->
+    <div th:if="${message}" class="message" style="margin-top:1rem;">
+        <strong th:text="${message}"></strong>
+    </div>
+
+    <!-- Ajout par lots -->
+    <h2>➕ Ajouter des comptes SMTP</h2>
+    <form th:action="@{/smtp/add-batch}" method="post" class="form-container" style="margin-bottom:2rem;">
+        <div class="form-group">
+            <label for="rawData">Ajouter des comptes SMTP (un par ligne) :</label>
+            <textarea id="rawData" name="rawData" rows="10" cols="60"
+                      placeholder="email:motdepasse&#10;exemple@gmail.com:monmotdepasse"
+                      required></textarea>
+        </div>
+
+        <button type="submit" class="btn primary">➕ Ajouter</button>
+    </form>
+
+    <!-- Actions globales -->
+    <h2>⚙️ Actions globales</h2>
+    <div class="actions-globales">
+        <div class="action-card">
+            <h4>🔁 Réinitialiser les compteurs</h4>
+            <form th:action="@{/smtp/reset-count/all}" method="post">
+                <button type="submit" class="btn secondary" onclick="return confirm('Confirmer ?')">Réinitialiser</button>
+            </form>
+        </div>
+
+        <div class="action-card">
+            <h4>📈 Limite d'envoi</h4>
+            <form th:action="@{/smtp/update-limit/all}" method="post">
+                <input type="number" name="limit" min="1" placeholder="Nouvelle limite" required/>
+                <button type="submit" class="btn secondary">Appliquer</button>
+            </form>
+        </div>
+
+        <div class="action-card">
+            <h4>🔧 Délai entre envois</h4>
+            <form th:action="@{/smtp/update-delay/all}" method="post">
+                <input type="number" name="delay" min="1" placeholder="Délai (ms)" required/>
+                <button type="submit" class="btn secondary">Appliquer</button>
+            </form>
+        </div>
+    </div>
+
+
+
+    <h2>⚙️ Actions par lot</h2>
+
+    <div class="form-container" style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin-bottom: 1.5rem;">
+        <form th:action="@{/smtp/check-connections}" method="get">
+            <button type="submit" class="btn success">🔍 Vérifier les connexions SMTP</button>
+        </form>
+
+        <form th:action="@{/smtp/activate/all}" method="post">
+            <button type="submit" class="btn secondary" onclick="return confirm('Activer tous les comptes SMTP ?')">
+                ✅ Activer tous
+            </button>
+        </form>
+        <form th:action="@{/smtp/delete-inactive}" method="post">
+            <button type="submit" class="btn danger" onclick="return confirm('Supprimer tous les comptes SMTP inactifs ?')">
+                🗑️ Supprimer inactifs
+            </button>
+        </form>
+        <form th:action="@{/smtp/download-active}" method="get">
+            <button type="submit" class="btn secondary">
+                📥 Télécharger actifs
+            </button>
+        </form>
+
+    </div>
+
+
+    <!-- Liste des comptes -->
+    <h2>📋 Liste des comptes SMTP</h2>
+
+    <table class="styled-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Password</th>
+            <th>Host</th>
+            <th>Port</th>
+            <th>Envoyés</th>
+            <th>Délai</th>
+            <th>Limite</th>
+            <th>Actif</th>
+            <th>Dernier envoi</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="smtp : ${smtpAccounts}">
+            <td th:text="${smtp.id}">1</td>
+            <td th:text="${smtp.username}">email@example.com</td>
+            <td th:text="${smtp.password}">secret_password</td>
+            <td th:text="${smtp.host}">smtp.gmail.com</td>
+            <td th:text="${smtp.port}">587</td>
+            <td th:text="${smtp.sentCount}">0</td>
+            <td th:text="${smtp.delay}">0</td>
+            <td>
+                <form th:action="@{/smtp/update-limit/{id}(id=${smtp.id})}" method="post" class="form-inline">
+                    <label for="limit_${smtp.id}" class="visually-hidden">Limite d'envoi</label>
+                    <input type="number" id="limit_${smtp.id}" name="limit" th:value="${smtp.sendLimit}" min="0" required/>
+                    <button type="submit" title="Enregistrer la limite" class="btn tiny">💾</button>
+                </form>
+            </td>
+            <td>
+                <span th:text="${smtp.active} ? '✔️' : '❌'"></span>
+            </td>
+            <td th:text="${smtp.lastSentTime != null} ? ${#temporals.format(smtp.lastSentTime, 'dd/MM/yyyy HH:mm:ss')} : '-'"
+                th:class="${smtp.lastSentMoreThanOneDayAgo} ? 'green' : 'red'">
+            </td>
+            <td style="display: flex; gap: 0.6rem; align-items: center; justify-content: start;">
+                <!-- Supprimer -->
+                <a th:href="@{/smtp/delete/{id}(id=${smtp.id})}"
+                   class="action-link"
+                   title="Supprimer"
+                   onclick="return confirm('Confirmer la suppression ?')">
+                    🗑️
+                </a>
+
+                <!-- Réinitialiser compteur -->
+                <a th:href="@{/smtp/reset-count/{id}(id=${smtp.id})}"
+                   class="action-link"
+                   title="Réinitialiser le compteur"
+                   onclick="return confirm('Remettre le compteur à 0 ?')">
+                    🔄
+                </a>
+
+                <!-- Activer / Désactiver -->
+                <a th:href="@{/smtp/toggle/{id}(id=${smtp.id})}"
+                   class="action-link"
+                   th:title="${smtp.active} ? 'Désactiver' : 'Activer'">
+                    <span th:text="${smtp.active} ? '❌' : '✔️'"></span>
+                </a>
+
+                <!-- Tester SMTP -->
+                <form th:action="@{/smtp/test/{id}(id=${smtp.id})}" method="post" style="display:inline;">
+                    <button type="submit"
+                            title="Tester SMTP"
+                            class="action-link"
+                            style="background:none; border:none; padding:0; color:var(--accent-color); cursor:pointer;"
+                            onclick="return confirm('Tester ce compte SMTP ?')">
+                        🧪
+                    </button>
+                </form>
+                <!-- Icône pour afficher le formulaire -->
+                <button type="button"
+                        title="Envoyer un e-mail test"
+                        th:onclick="'toggleEmailForm(' + '\'' + ${smtp.id} + '\'' + ')'"
+                        style="background:none; border:none; cursor:pointer; color:var(--accent-color);">
+                    ✉️
+                </button>
+                <!-- Formulaire d'envoi de test -->
+                <form th:action="@{/smtp/send-email/{id}(id=${smtp.id})}" method="post"
+                      th:id="'emailForm_' + ${smtp.id}" style="display:none; margin-top:0.5rem;">
+                <input type="email" name="to" placeholder="destinataire@email.com"
+                           required style="padding:4px 8px; border:1px solid var(--border-color); border-radius:5px;"/>
+                    <button type="submit" class="btn tiny">Envoyer</button>
+                </form>
+
+            </td>
+
+
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+<style>
+    /* Réduit la largeur de la colonne Email (2ème colonne) */
+    .styled-table td:nth-child(2),
+    .styled-table th:nth-child(2) {
+        width: 180px;
+        max-width: 180px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer; /* 🔹 curseur main */
+    }
+
+    /* Password (3ème colonne) */
+    .styled-table td:nth-child(3),
+    .styled-table th:nth-child(3) {
+        width: 100px;
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        cursor: pointer; /* 🔹 curseur main */
+    }
+
+    /* Réduit la largeur de la colonne Limite (8ème colonne) */
+    .styled-table td:nth-child(8),
+    .styled-table th:nth-child(8) {
+        width: 90px;
+    }
+
+    /* Input plus petit dans la colonne Limite */
+    .styled-table td:nth-child(8) input[type="number"] {
+        width: 100px;
+        padding: 2px 4px;
+        font-size: 0.85rem;
+    }
+
+    /* Style feedback copie */
+    .copied {
+        background-color: #d4edda !important;
+        transition: background-color 0.6s ease;
+    }
+</style>
+
+<script>
+    // Fonction pour copier le texte d'une cellule
+    function copyToClipboard(text, cell) {
+        navigator.clipboard.writeText(text).then(() => {
+            // Feedback visuel
+            cell.classList.add("copied");
+            setTimeout(() => cell.classList.remove("copied"), 800);
+        }).catch(err => {
+            console.error("Erreur copie :", err);
+        });
+    }
+
+    // Activer le click-to-copy après chargement
+    document.addEventListener("DOMContentLoaded", () => {
+        const table = document.querySelector(".styled-table");
+
+        // Cible uniquement colonnes 2 (email) et 3 (password)
+        table.querySelectorAll("tbody tr").forEach(row => {
+            const emailCell = row.cells[1]; // 2ème colonne
+            const passCell = row.cells[2];  // 3ème colonne
+
+            if (emailCell) {
+                emailCell.addEventListener("click", () =>
+                    copyToClipboard(emailCell.textContent.trim(), emailCell)
+                );
+            }
+
+            if (passCell) {
+                passCell.addEventListener("click", () =>
+                    copyToClipboard(passCell.textContent.trim(), passCell)
+                );
+            }
+        });
+    });
+</script>
+
+
+
+<script>
+    function toggleEmailForm(id) {
+        const form = document.getElementById("emailForm_" + id);
+        if (!form) {
+            console.warn("Formulaire non trouvé pour l'ID : " + id);
+            return;
+        }
+        form.style.display = form.style.display === "none" ? "block" : "none";
+    }
+</script>
+
+
+</body>
+
+</html>

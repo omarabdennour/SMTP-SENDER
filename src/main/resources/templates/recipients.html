@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('👥 Gestion des Destinataires')}"></head>
+<body>
+
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container">
+
+    <!-- Statistiques -->
+    <h2>📊 Statistiques Destinataires</h2>
+    <div style="display:flex; gap:1.5rem; margin-bottom: 2rem;">
+        <div style="flex:1; background:#fff; padding:1rem; border-radius:8px; box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+            <p>Total : <strong th:text="${totalCount}">0</strong></p>
+            <p>Envoyés : <strong th:text="${sentCount}">0</strong></p>
+            <p>Non envoyés : <strong th:text="${unsentCount}">0</strong></p>
+        </div>
+    </div>
+
+    <!-- Suppression des destinataires -->
+    <h2>🧹 Suppression des destinataires</h2>
+
+    <div class="form-container" style="display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-bottom: 2rem;">
+
+        <!-- Bouton : Supprimer les envoyés -->
+        <form th:action="@{/recipients/delete-sent}" method="post">
+            <button type="submit" class="btn warning"
+                    onclick="return confirm('Supprimer tous les destinataires envoyés ?')">
+                ⚠️ Supprimer les envoyés
+            </button>
+        </form>
+
+        <!-- Bouton : Supprimer tous les destinataires -->
+        <form th:action="@{/recipients/delete-all}" method="post">
+            <button type="submit" class="btn danger"
+                    onclick="return confirm('Supprimer tous les destinataires ? Cette action est irréversible.')">
+                🗑️ Supprimer tous les destinataires
+            </button>
+        </form>
+
+    </div>
+
+
+
+    <!-- Message de succès -->
+    <div th:if="${message}" class="message" style="margin-bottom: 2rem;">
+        <strong th:text="${message}"></strong>
+    </div>
+
+    <!-- Ajout par lots -->
+    <h2>➕ Ajouter des destinataires</h2>
+    <form th:action="@{/recipients/add-batch}" method="post" class="form-container" style="margin-bottom: 2rem;">
+        <div class="form-group">
+            <label for="rawData">Ajouter des destinataires (un par ligne) :</label>
+            <textarea id="rawData" name="rawData" rows="10" cols="60"
+                      placeholder="email1@example.com&#10;email2@example.com"
+                      required></textarea>
+        </div>
+
+        <button type="submit" class="btn primary">➕ Ajouter</button>
+    </form>
+
+    <!-- Liste des destinataires -->
+    <h2>📋 Liste des destinataires</h2>
+
+    <table class="styled-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Email</th>
+            <th>Envoyé</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="recip : ${page.content}">
+            <td th:text="${recip.id}">1</td>
+            <td th:text="${recip.email}">exemple@domaine.com</td>
+            <td th:text="${recip.sent} ? '✔️' : '❌'"></td>
+            <td>
+                <a th:href="@{/recipients/delete/{id}(id=${recip.id})}" class="action-link"
+                   onclick="return confirm('Confirmer la suppression ?')">🗑️ Supprimer</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Pagination -->
+    <div class="pagination">
+    <span th:if="${page.hasPrevious()}">
+        <a th:href="@{/recipients(page=${page.number - 1})}">⬅️ Précédente</a>
+    </span>
+
+        <span class="current-page" th:text="${page.number + 1}">1</span>
+
+        <span th:if="${page.hasNext()}">
+        <a th:href="@{/recipients(page=${page.number + 1})}">Suivante ➡️</a>
+    </span>
+    </div>
+
+</div>
+
+</body>
+</html>

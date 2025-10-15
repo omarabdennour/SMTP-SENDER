@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('📣 Campagnes Email')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments :: navbar}"></div>
+
+<!-- Container principal -->
+<div class="container">
+
+    <h2>📋 Liste des Campagnes Email</h2>
+
+    <!-- Message de succès -->
+    <div th:if="${message}" class="message" style="margin-top:1rem;">
+        <strong th:text="${message}"></strong>
+    </div>
+
+    <!-- Lien vers nouvelle campagne -->
+    <p style="margin-bottom: 1rem;">
+        <a href="/campaigns/new" class="btn primary">➕ Nouvelle Campagne</a>
+    </p>
+
+    <!-- Tableau des campagnes -->
+    <table class="styled-table">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Sujet</th>
+            <th>Expéditeur</th>
+            <th>Créée le</th>
+            <th>Envoyée</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${campaigns}">
+            <td th:text="${c.id}">1</td>
+            <td th:text="${c.subject}">Sujet</td>
+            <td th:text="${c.senderName}">Nom</td>
+            <td th:text="${#temporals.format(c.createdAt, 'dd/MM/yyyy HH:mm')}">01/01/2025</td>
+            <td th:text="${c.sent} ? '✔️' : '❌'">❌</td>
+            <td>
+                <a th:href="@{/campaigns/edit/{id}(id=${c.id})}" class="action-btn">✏️ Modifier</a>
+                <a th:href="@{/campaigns/delete/{id}(id=${c.id})}" class="action-btn" onclick="return confirm('Supprimer cette campagne ?')">🗑️ Supprimer</a>
+
+                <a th:if="${!runningMap[c.id]}" th:href="@{/campaigns/start/{id}(id=${c.id})}" class="action-btn">▶️ Démarrer</a>
+                <a th:if="${runningMap[c.id]}" th:href="@{/campaigns/stop/{id}(id=${c.id})}" class="action-btn">⏹️ Arrêter</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+</div>
+
+</body>
+</html>

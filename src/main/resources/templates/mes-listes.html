@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('🗂️ Mes Listes')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments :: navbar}"></div>
+
+<!-- Contenu principal -->
+<div class="container">
+    <h2>🗂️ Mes Listes de Destinataires</h2>
+
+    <!-- Message de feedback -->
+    <div th:if="${message}" class="message" style="margin-top:1rem;">
+        <strong th:text="${message}"></strong>
+    </div>
+
+    <!-- Formulaire d’ajout d’une nouvelle liste -->
+    <div class="form-container">
+        <form th:action="@{/mes-listes}" method="post" th:object="${nouvelleListe}">
+            <div class="form-group">
+                <label for="nom">➕ Ajouter une nouvelle liste :</label>
+                <input type="text" id="nom" th:field="*{nom}" placeholder="Nom de la liste"/>
+            </div>
+            <button type="submit" class="btn primary">Ajouter</button>
+        </form>
+    </div>
+
+    <!-- Cartes des listes -->
+    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 2rem;">
+        <div th:each="liste : ${listes}" class="card-liste">
+
+            <h3 style="font-size: 1.1rem; color: var(--text-color);" th:text="'📄 ' + ${liste.nom}">Liste Exemple</h3>
+
+            <p style="color: #666;">📅 Créée le :
+                <strong th:text="${#temporals.format(liste.dateCreation, 'dd/MM/yyyy HH:mm')}">01/01/2025</strong>
+            </p>
+
+            <p style="color: #666;">👥 Nombre de destinataires :
+                <strong th:text="${emailsCount[liste.id]}">0</strong>
+            </p>
+
+            <div style="margin-top: 1rem; display: flex; justify-content: space-between; align-items: center;">
+                <a href="#" class="action-link">📋 Voir les détails</a>
+
+                <form th:action="@{'/mes-listes/delete/' + ${liste.id}}" method="post"
+                      onsubmit="return confirm('Voulez-vous vraiment supprimer cette liste ?');">
+                    <button type="submit" class="btn danger tiny">🗑 Supprimer</button>
+                </form>
+            </div>
+
+            <!-- Formulaires côte à côte -->
+
+            <!-- Importer des emails -->
+            <form th:action="@{'/mes-listes/upload/' + ${liste.id}}" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept=".txt,.csv" required/>
+                <button type="submit" class="btn secondary tiny" style="margin-left: 0.5rem;">📤 Importer emails
+                </button>
+            </form>
+
+            <!-- Copier vers Recipient -->
+            <form th:action="@{'/mes-listes/copy-to-recipients/' + ${liste.id}}" method="post">
+                <button type="submit" class="btn primary tiny">📥 Ajouter à la liste d’envoi</button>
+            </form>
+
+
+        </div>
+    </div>
+
+    <!-- Lien retour -->
+    <div style="margin-top: 2rem;">
+        <a href="/Dashboard" class="action-link">⬅ Retour au Tableau de bord</a>
+    </div>
+</div>
+
+</body>
+</html>

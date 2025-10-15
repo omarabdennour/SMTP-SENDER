@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('🏠 Tableau de bord')}"></head>
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments :: navbar}"></div>
+
+<!-- Container principal -->
+<div class="container">
+
+    <h2>📊 Statistiques générales</h2>
+
+    <!-- Résumé global en cards -->
+    <div style="display: flex; flex-wrap: wrap; gap: 1.5rem; margin-top: 1.5rem;">
+        <div style="flex: 1; min-width: 200px; background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);">
+            <h3 style="font-size: 1rem; color: #666;">📧 SMTP</h3>
+            <p>Total : <strong th:text="${smtpAccounts.size()}">0</strong></p>
+            <p>Actifs : <strong th:text="${smtpActive}">0</strong></p>
+            <p>Inactifs : <strong th:text="${smtpInactive}">0</strong></p>
+            <p>Limite moyenne : <strong th:text="${avgLimit}">0</strong></p>
+        </div>
+
+        <div style="flex: 1; min-width: 200px; background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);">
+            <h3 style="font-size: 1rem; color: #666;">✉️ Emails envoyés</h3>
+            <p>Total : <strong th:text="${totalSent}">0</strong></p>
+            <p>Moyenne par compte actif : <strong th:text="${averageSent}">0</strong></p>
+            <p>Pourcentage d'envoi : <strong th:text="${sentPercentage} + '%'">0%</strong></p>
+            <p>Comptes à limite atteinte : <strong th:text="${reachedLimitCount}">0</strong></p>
+        </div>
+
+        <div style="flex: 1; min-width: 200px; background: #fff; padding: 1rem; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.05);">
+            <h3 style="font-size: 1rem; color: #666;">👥 Destinataires</h3>
+            <p>Total : <strong th:text="${recipients.size()}">0</strong></p>
+            <p>Déjà contactés : <strong th:text="${recipientsSent}">0</strong></p>
+            <p>Non contactés : <strong th:text="${recipientsUnsent}">0</strong></p>
+        </div>
+    </div>
+
+    <!-- Liens rapides -->
+    <div class="actions" style="margin-top: 2rem;">
+        <p>
+            🔗 <a href="/smtp" class="action-link">Gérer les comptes SMTP</a> |
+            <a href="/recipients" class="action-link">Gérer les destinataires</a>
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>
